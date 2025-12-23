@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>范芷伊的拼音小超人挑战赛</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Comic Sans MS', 'Ma Shan Zheng', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #ffccd5 0%, #c9f5ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+            overflow-x: hidden;
+        }
+        
+        .welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff5e7d 0%, #8ec5fc 100%);
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            padding: 20px;
+            animation: welcomeFade 3s ease-in-out forwards;
+        }
+        
+        @keyframes welcomeFade {
+            0% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+        
+        .welcome-title {
+            font-size: 4.5rem;
+            margin-bottom: 20px;
+            text-shadow: 5px 5px 0 rgba(0,0,0,0.2);
+            animation: bounce 1s infinite alternate;
+        }
+        
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-20px); }
+        }
+        
+        .welcome-subtitle {
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        .hero-name {
+            color: #ffd700;
+            font-size: 5rem;
+            text-shadow: 3px 3px 0 #ff5e7d, 6px 6px 0 rgba(0,0,0,0.2);
+            margin: 20px 0;
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 3px 3px 0 #ff5e7d, 6px 6px 0 rgba(0,0,0,0.2); }
+            to { text-shadow: 3px 3px 0 #ff5e7d, 6px 6px 20px rgba(255,215,0,0.8); }
+        }
+        
+        .welcome-instruction {
+            font-size: 1.5rem;
+            max-width: 600px;
+            margin-top: 30px;
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 15px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.97);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            border: 10px solid #ff9966;
+            display: none;
+        }
+        
+        .show-container {
+            display: block;
+            animation: slideUp 1s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .header h1 {
+            color: #ff5e7d;
+            font-size: 3.2rem;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 0 #ffd166;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .header h1::after {
+            content: "✨";
+            position: absolute;
+            top: -10px;
+            right: -40px;
+            font-size: 2.5rem;
+            animation: sparkle 2s infinite;
+        }
+        
+        @keyframes sparkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+        }
+        
+        .personalized-message {
+            background: linear-gradient(to right, #a3d9ff, #c9f5ff);
+            padding: 15px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.4rem;
+            color: #2c3e50;
+            border-left: 6px solid #ff5e7d;
+        }
+        
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            background: linear-gradient(to right, #8ec5fc, #e0c3fc);
+            padding: 18px;
+            border-radius: 18px;
+            margin-bottom: 30px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+        
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .stat-value {
+            font-size: 2.2rem;
+            color: #ff5e7d;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: #555;
+        }
+        
+        .progress-container {
+            margin: 30px 0;
+        }
+        
+        .progress-bar {
+            height: 30px;
+            background-color: #e9ecef;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            border: 3px solid #a3d9ff;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #ff9966, #ff5e7d);
+            width: 2%;
+            transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .progress-text {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 1.2rem;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        .question-container {
+            background: linear-gradient(145deg, #ffffff, #f0f8ff);
+            padding: 30px;
+            border-radius: 25px;
+            margin-bottom: 30px;
+            border: 5px solid #ffd166;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .question-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(to right, #ff9966, #ff5e7d, #8ec5fc, #5d6afb);
+        }
+        
+        .question-number {
+            color: #5d6afb;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+        }
+        
+        .question-number span {
+            background: linear-gradient(135deg, #5d6afb, #8ec5fc);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.5rem;
+            box-shadow: 0 5px 15px rgba(93, 106, 251, 0.3);
+        }
+        
+        .question-text {
+            font-size: 2.5rem;
+            text-align: center;
+            margin: 25px 0;
+            color: #2c3e50;
+            padding: 20px;
+            background-color: white;
+            border-radius: 20px;
+            border: 4px solid #a3d9ff;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .character {
+            font-size: 3.5rem;
+            color: #ff5e7d;
+            margin: 0 10px;
+            font-weight: bold;
+            text-shadow: 2px 2px 0 #ffd166;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .option {
+            background: linear-gradient(145deg, #ffffff, #f8f9fa);
+            border: 4px solid #a3d9ff;
+            border-radius: 20px;
+            padding: 25px 20px;
+            font-size: 2rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            align-items: center;
+            min-height: 100px;
+            box-shadow: 0 8px 20px rgba(163, 217, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, transparent, rgba(255,255,255,0.6), transparent);
+            transform: translateX(-100%);
+        }
+        
+        .option:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+            border-color: #5d6afb;
+        }
+        
+        .option:hover::before {
+            animation: shine 0.8s;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .option.correct {
+            background: linear-gradient(145deg, #d4edda, #c3e6cb);
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .option.wrong {
+            background: linear-gradient(145deg, #f8d7da, #f5c6cb);
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .option.selected {
+            border-width: 6px;
+            font-weight: bold;
+        }
+        
+        .option-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #5d6afb, #8ec5fc);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-right: 25px;
+            font-weight: bold;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+            box-shadow: 0 5px 15px rgba(93, 106, 251, 0.3);
+        }
+        
+        .pinyin-option {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            font-weight: bold;
+            flex-grow: 1;
+        }
+        
+        .feedback {
+            text-align: center;
+            padding: 25px;
+            margin: 30px 0;
+            border-radius: 20px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            min-height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .feedback.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .correct-feedback {
+            background: linear-gradient(to right, #d4edda, #c3e6cb);
+            color: #155724;
+            border: 4px solid #28a745;
+        }
+        
+        .wrong-feedback {
+            background: linear-gradient(to right, #f8d7da, #f5c6cb);
+            color: #721c24;
+            border: 4px solid #dc3545;
+        }
+        
+        .hint-box {
+            background: linear-gradient(to right, #fff9db, #fff3cd);
+            border: 4px solid #ffd166;
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 25px;
+            font-size: 1.3rem;
+            color: #856404;
+        }
+        
+        .hint-title {
+            font-weight: bold;
+            color: #e6b800;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            font-size: 1.4rem;
+        }
+        
+        .hint-title::before {
+            content: "💡";
+            margin-right: 12px;
+            font-size: 1.8rem;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 35px;
+        }
+        
+        .btn {
+            padding: 20px 40px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            min-width: 180px;
+        }
+        
+        .btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: translateX(-100%);
+        }
+        
+        .btn:hover::before {
+            animation: btnShine 0.8s;
+        }
+        
+        @keyframes btnShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #ff9966, #ff5e7d);
+            color: white;
+            box-shadow: 0 10px 25px rgba(255, 94, 125, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, #8ec5fc, #5d6afb);
+            color: white;
+            box-shadow: 0 10px 25px rgba(93, 106, 251, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1) !important;
+        }
+        
+        .category-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 25px 0;
+        }
+        
+        .badge {
+            background: linear-gradient(135deg, #a3d9ff, #8ec5fc);
+            color: #2c3e50;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(163, 217, 255, 0.3);
+        }
+        
+        .badge.active {
+            background: linear-gradient(135deg, #ff9966, #ff5e7d);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .result-content {
+            background: linear-gradient(135deg, #ffccd5 0%, #c9f5ff 100%);
+            padding: 60px 40px;
+            border-radius: 40px;
+            text-align: center;
+            max-width: 700px;
+            width: 100%;
+            border: 15px solid #ff9966;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .result-content::before {
+            content: "🎉 🎊 ✨";
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            font-size: 2.5rem;
+            text-align: center;
+            animation: float 3s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .result-title {
+            color: #ff5e7d;
+            font-size: 3.5rem;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 0 #ffd166;
+        }
+        
+        .result-score {
+            font-size: 6rem;
+            color: #5d6afb;
+            margin: 30px 0;
+            text-shadow: 5px 5px 0 #ffd166;
+            animation: pulse 1.5s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+        
+        .result-message {
+            font-size: 2rem;
+            margin-bottom: 40px;
+            color: #2c3e50;
+            line-height: 1.5;
+        }
+        
+        .star-rating {
+            font-size: 4rem;
+            margin: 30px 0;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .final-name {
+            color: #ff5e7d;
+            font-size: 2.5rem;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        
+        .keyboard-hint {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 1.1rem;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <!-- 欢迎屏幕 -->
+    <div class="welcome-screen" id="welcome-screen">
+        <div class="welcome-title">🎊 拼音小超人挑战赛 🎊</div>
+        <div class="welcome-subtitle">欢迎我们的拼音小超人</div>
+        <div class="hero-name">范芷伊</div>
+        <div class="welcome-subtitle">准备好接受挑战了吗？</div>
+        <div class="welcome-instruction">
+            <p>你将面对50道拼音挑战题！</p>
+            <p>涵盖：b/d区分、p/q区分、前后鼻音、平翘舌音等</p>
+            <p>使用鼠标点击或按 1、2、3、4 键选择答案</p>
+        </div>
+    </div>
+    
+    <!-- 主游戏界面 -->
+    <div class="container" id="game-container">
+        <div class="header">
+            <h1>范芷伊的拼音小超人挑战赛 ✨</h1>
+            <p>帮助小超人纠正拼音错误，成为真正的拼音大师！</p>
+            
+            <div class="personalized-message">
+                <strong>芷伊小超人：</strong> 你是最棒的！认真读题，仔细选择，相信你一定能全部答对！加油！💪
+            </div>
+        </div>
+        
+        <div class="category-badges">
+            <div class="badge active" id="badge-category">b/d 区分</div>
+            <div class="badge">p/q 区分</div>
+            <div class="badge">ye/yie 区分</div>
+            <div class="badge">前后鼻音</div>
+            <div class="badge">平翘舌音</div>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="score">0</div>
+                <div class="stat-label">得分</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="current-question">1</div>
+                <div class="stat-label">题目</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="correct-count">0</div>
+                <div class="stat-label">正确</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="wrong-count">0</div>
+                <div class="stat-label">错误</div>
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress" id="progress-bar"></div>
+            </div>
+            <div class="progress-text">进度: <span id="progress-text">1/50</span></div>
+        </div>
+        
+        <div class="question-container">
+            <div class="question-number">
+                <span id="question-index">1</span> 
+                请选出正确的拼音：
+            </div>
+            <div class="question-text" id="question-text">
+                <span class="character" id="question-character">爸</span>
+                <span>的拼音是：</span>
+            </div>
+            
+            <div class="options-container" id="options-container">
+                <!-- 选项由JavaScript动态生成 -->
+            </div>
+            
+            <div class="feedback" id="feedback">
+                点击选择答案，看看小超人会说什么！
+            </div>
+            
+            <div class="hint-box" id="hint-box">
+                <div class="hint-title">拼音小贴士</div>
+                <div id="hint-text">b和d像一对双胞胎，但方向不同。b的圆圈在右边，d的圆圈在左边。</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-secondary" id="prev-btn" disabled>上一题</button>
+            <button class="btn btn-primary" id="next-btn">下一题</button>
+        </div>
+        
+        <div class="keyboard-hint">
+            提示：按键盘 1、2、3、4 键快速选择答案，按左右箭头切换题目
+        </div>
+    </div>
+    
+    <!-- 结果界面 -->
+    <div class="result-modal" id="result-modal">
+        <div class="result-content">
+            <h2 class="result-title">挑战完成！</h2>
+            <div class="star-rating" id="star-rating">★★★★★</div>
+            <div class="result-score" id="final-score">0</div>
+            <div class="result-message" id="result-message">你是一个拼音小超人！</div>
+            <button class="btn btn-primary" id="restart-btn" style="font-size: 1.8rem; padding: 25px 50px;">再玩一次</button>
+            <div class="final-name">范芷伊 - 拼音小超人 🦸‍♀️</div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 拼音题库 ====================
+        // 完全随机化正确答案位置
+        const pinyinQuestions = [
+            // b/d 混淆 (10题) - 正确答案随机分布
+            { char: "爸", correct: "bà", wrongs: ["dà", "pà", "tà"], hint: "b的发音像广播的'播'，d的发音像得到的'得'。", category: "b/d区分" },
+            { char: "大", correct: "dà", wrongs: ["bà", "tà", "nà"], hint: "d的发音像'得'，嘴巴稍微张开一点。", category: "b/d区分" },
+            { char: "肚", correct: "dù", wrongs: ["bù", "pù", "tù"], hint: "肚子饿的时候会'嘟'着嘴，所以是dù。", category: "b/d区分" },
+            { char: "不", correct: "bù", wrongs: ["dù", "pù", "fù"], hint: "'不'的发音像'布'，b的圆圈在右边。", category: "b/d区分" },
+            { char: "刀", correct: "dāo", wrongs: ["bāo", "tāo", "gāo"], hint: "刀很锋利，发音像'刀'，开头是d。", category: "b/d区分" },
+            { char: "包", correct: "bāo", wrongs: ["dāo", "pāo", "māo"], hint: "'包'的发音，b的圆圈像包子的形状在右边。", category: "b/d区分" },
+            { char: "地", correct: "dì", wrongs: ["bì", "pì", "tì"], hint: "'地'球，d的发音像'的'。", category: "b/d区分" },
+            { char: "笔", correct: "bǐ", wrongs: ["dǐ", "pǐ", "mǐ"], hint: "写'笔'记，b的发音像'比'。", category: "b/d区分" },
+            { char: "读", correct: "dú", wrongs: ["bú", "pú", "tú"], hint: "'读'书，d的发音像'独'。", category: "b/d区分" },
+            { char: "白", correct: "bái", wrongs: ["dái", "pái", "tái"], hint: "'白'色，b的发音像'百'。", category: "b/d区分" },
+            
+            // p/q 混淆 (10题)
+            { char: "七", correct: "qī", wrongs: ["pī", "xī", "jī"], hint: "'七'的发音，q要翘舌，像'期'。", category: "p/q区分" },
+            { char: "皮", correct: "pí", wrongs: ["qí", "bí", "mí"], hint: "'皮'球，p的发音像'批'，不翘舌。", category: "p/q区分" },
+            { char: "起", correct: "qǐ", wrongs: ["pǐ", "xǐ", "jǐ"], hint: "'起'床，q要翘舌，像'企'。", category: "p/q区分" },
+            { char: "爬", correct: "pá", wrongs: ["qá", "bá", "má"], hint: "'爬'山，p的发音像'怕'，不翘舌。", category: "p/q区分" },
+            { char: "去", correct: "qù", wrongs: ["pù", "xù", "jù"], hint: "'去'哪里，q要翘舌，像'趣'。", category: "p/q区分" },
+            { char: "怕", correct: "pà", wrongs: ["qà", "bà", "mà"], hint: "'怕'黑，p的发音像'趴'，不翘舌。", category: "p/q区分" },
+            { char: "奇", correct: "qí", wrongs: ["pí", "xí", "jí"], hint: "'奇'怪，q要翘舌，像'旗'。", category: "p/q区分" },
+            { char: "跑", correct: "pǎo", wrongs: ["qǎo", "bǎo", "mǎo"], hint: "'跑'步，p的发音像'抛'，不翘舌。", category: "p/q区分" },
+            { char: "气", correct: "qì", wrongs: ["pì", "xì", "jì"], hint: "'气'球，q要翘舌，像'器'。", category: "p/q区分" },
+            { char: "拍", correct: "pāi", wrongs: ["qāi", "bāi", "māi"], hint: "'拍'手，p的发音像'排'，不翘舌。", category: "p/q区分" },
+            
+            // ye/yie 等韵母混淆 (10题)
+            { char: "也", correct: "yě", wrongs: ["yiě", "yè", "yiè"], hint: "'也'的拼音是yě，不是yiě。y后面直接跟e。", category: "ye/yie区分" },
+            { char: "夜", correct: "yè", wrongs: ["yiè", "yě", "yiě"], hint: "'夜'晚，拼音是yè，y后面直接跟e。", category: "ye/yie区分" },
+            { char: "爷", correct: "yé", wrongs: ["yié", "yě", "yiě"], hint: "'爷'爷，拼音是yé，y后面直接跟e。", category: "ye/yie区分" },
+            { char: "叶", correct: "yè", wrongs: ["yiè", "yé", "yié"], hint: "'树'叶，拼音是yè，y后面直接跟e。", category: "ye/yie区分" },
+            { char: "页", correct: "yè", wrongs: ["yiè", "yě", "yiě"], hint: "'页'码，拼音是yè，y后面直接跟e。", category: "ye/yie区分" },
+            { char: "野", correct: "yě", wrongs: ["yiě", "yè", "yiè"], hint: "'野'外，拼音是yě，不是yiě。", category: "ye/yie区分" },
+            { char: "业", correct: "yè", wrongs: ["yiè", "yě", "yiě"], hint: "'作'业，拼音是yè，y后面直接跟e。", category: "ye/yie区分" },
+            { char: "液", correct: "yè", wrongs: ["yiè", "yě", "yiě"], hint: "'液'体，拼音是yè，不是yiè。", category: "ye/yie区分" },
+            { char: "咽", correct: "yè", wrongs: ["yiè", "yě", "yiě"], hint: "'呜咽'，拼音是yè，y后面直接跟e。", category: "ye/yie区分" },
+            { char: "椰", correct: "yē", wrongs: ["yiē", "yé", "yié"], hint: "'椰'子，拼音是yē，不是yiē。", category: "ye/yie区分" },
+            
+            // 前后鼻音混淆 (10题)
+            { char: "心", correct: "xīn", wrongs: ["xīng", "xīm", "xīen"], hint: "'心'是前鼻音，以n结尾，发音像'新'。", category: "前后鼻音" },
+            { char: "星", correct: "xīng", wrongs: ["xīn", "xīem", "xīen"], hint: "'星'是后鼻音，以ng结尾，发音像'兴'。", category: "前后鼻音" },
+            { char: "金", correct: "jīn", wrongs: ["jīng", "jīm", "jīen"], hint: "'金'子是前鼻音，以n结尾，发音像'今'。", category: "前后鼻音" },
+            { char: "京", correct: "jīng", wrongs: ["jīn", "jīem", "jīen"], hint: "'北'京是后鼻音，以ng结尾，发音像'经'。", category: "前后鼻音" },
+            { char: "民", correct: "mín", wrongs: ["míng", "mím", "míen"], hint: "'人'民是前鼻音，以n结尾，发音像'敏'。", category: "前后鼻音" },
+            { char: "明", correct: "míng", wrongs: ["mín", "míem", "míen"], hint: "'明'天是后鼻音，以ng结尾，发音像'名'。", category: "前后鼻音" },
+            { char: "音", correct: "yīn", wrongs: ["yīng", "yīm", "yīen"], hint: "'声'音是前鼻音，以n结尾，发音像'因'。", category: "前后鼻音" },
+            { char: "英", correct: "yīng", wrongs: ["yīn", "yīem", "yīen"], hint: "'英'雄是后鼻音，以ng结尾，发音像'应'。", category: "前后鼻音" },
+            { char: "信", correct: "xìn", wrongs: ["xìng", "xìem", "xìen"], hint: "'信'封是前鼻音，以n结尾。", category: "前后鼻音" },
+            { char: "姓", correct: "xìng", wrongs: ["xìn", "xìem", "xìen"], hint: "'姓'名是后鼻音，以ng结尾。", category: "前后鼻音" },
+            
+            // 平翘舌音混淆 (10题)
+            { char: "四", correct: "sì", wrongs: ["shì", "xì", "zì"], hint: "'四'是平舌音，舌尖抵住下齿背，像'斯'。", category: "平翘舌音" },
+            { char: "十", correct: "shí", wrongs: ["sí", "xí", "zhí"], hint: "'十'是翘舌音，舌尖翘起，像'石'。", category: "平翘舌音" },
+            { char: "早", correct: "zǎo", wrongs: ["zhǎo", "cǎo", "chǎo"], hint: "'早'晨是平舌音，舌尖抵住下齿背，像'糟'。", category: "平翘舌音" },
+            { char: "找", correct: "zhǎo", wrongs: ["zǎo", "chǎo", "cǎo"], hint: "'找'东西是翘舌音，舌尖翘起，像'爪'。", category: "平翘舌音" },
+            { char: "三", correct: "sān", wrongs: ["shān", "cān", "chān"], hint: "'三'是平舌音，舌尖抵住下齿背，像'散'。", category: "平翘舌音" },
+            { char: "山", correct: "shān", wrongs: ["sān", "chān", "cān"], hint: "'山'是翘舌音，舌尖翘起，像'衫'。", category: "平翘舌音" },
+            { char: "草", correct: "cǎo", wrongs: ["chǎo", "zǎo", "zhǎo"], hint: "'小'草是平舌音，舌尖抵住下齿背，像'操'。", category: "平翘舌音" },
+            { char: "炒", correct: "chǎo", wrongs: ["cǎo", "zhǎo", "zǎo"], hint: "'炒'菜是翘舌音，舌尖翘起，像'吵'。", category: "平翘舌音" },
+            { char: "自", correct: "zì", wrongs: ["zhì", "cì", "chì"], hint: "'自'己是平舌音，舌尖抵住下齿背，像'字'。", category: "平翘舌音" },
+            { char: "只", correct: "zhǐ", wrongs: ["zǐ", "chǐ", "cǐ"], hint: "'只'有是翘舌音，舌尖翘起，像'纸'。", category: "平翘舌音" }
+        ];
+        
+        // 随机打乱题目顺序
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        // 为每个问题生成随机选项顺序
+        function generateRandomOptions(question) {
+            const allOptions = [question.correct, ...question.wrongs];
+            const shuffled = shuffleArray([...allOptions]);
+            return {
+                options: shuffled,
+                correctIndex: shuffled.indexOf(question.correct)
+            };
+        }
+        
+        // 打乱题目顺序并为每个题目生成随机选项
+        const shuffledQuestions = shuffleArray([...pinyinQuestions]);
+        const questionsWithRandomOptions = shuffledQuestions.map(q => {
+            const optionsData = generateRandomOptions(q);
+            return {
+                ...q,
+                options: optionsData.options,
+                correctIndex: optionsData.correctIndex
+            };
+        });
+        
+        // ==================== 游戏状态 ====================
+        const gameState = {
+            currentQuestion: 0,
+            score: 0,
+            correctCount: 0,
+            wrongCount: 0,
+            selectedOptionIndex: null,
+            answered: false,
+            userAnswers: new Array(questionsWithRandomOptions.length).fill(null)
+        };
+        
+        // ==================== DOM元素 ====================
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const gameContainer = document.getElementById('game-container');
+        const questionText = document.getElementById('question-text');
+        const questionCharacter = document.getElementById('question-character');
+        const optionsContainer = document.getElementById('options-container');
+        const feedback = document.getElementById('feedback');
+        const hintText = document.getElementById('hint-text');
+        const scoreElement = document.getElementById('score');
+        const currentQuestionElement = document.getElementById('current-question');
+        const correctCountElement = document.getElementById('correct-count');
+        const wrongCountElement = document.getElementById('wrong-count');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const questionIndex = document.getElementById('question-index');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const resultModal = document.getElementById('result-modal');
+        const finalScore = document.getElementById('final-score');
+        const resultMessage = document.getElementById('result-message');
+        const starRating = document.getElementById('star-rating');
+        const restartBtn = document.getElementById('restart-btn');
+        const categoryBadges = document.querySelectorAll('.badge');
+        
+        // ==================== 初始化游戏 ====================
+        function initGame() {
+            gameState.currentQuestion = 0;
+            gameState.score = 0;
+            gameState.correctCount = 0;
+            gameState.wrongCount = 0;
+            gameState.selectedOptionIndex = null;
+            gameState.answered = false;
+            gameState.userAnswers.fill(null);
+            
+            updateStats();
+            loadQuestion();
+            updateProgress();
+            resultModal.style.display = 'none';
+            
+            // 欢迎屏幕结束后显示游戏界面
+            setTimeout(() => {
+                welcomeScreen.style.display = 'none';
+                gameContainer.classList.add('show-container');
+                triggerConfetti();
+            }, 3000);
+        }
+        
+        // ==================== 加载题目 ====================
+        function loadQuestion() {
+            const question = questionsWithRandomOptions[gameState.currentQuestion];
+            
+            // 更新题目信息
+            questionIndex.textContent = gameState.currentQuestion + 1;
+            questionCharacter.textContent = question.char;
+            
+            // 更新类别徽章
+            updateCategoryBadge(question.category);
+            
+            // 清空选项容器
+            optionsContainer.innerHTML = '';
+            
+            // 生成选项 - 确保ABCD清晰显示
+            const optionLabels = ['A', 'B', 'C', 'D'];
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.dataset.index = index;
+                optionElement.innerHTML = `
+                    <div class="option-label">${optionLabels[index]}</div>
+                    <div class="pinyin-option">${option}</div>
+                `;
+                
+                // 如果之前已经回答过这道题，显示之前的选择
+                if (gameState.userAnswers[gameState.currentQuestion] !== null) {
+                    const userAnswerIndex = gameState.userAnswers[gameState.currentQuestion];
+                    if (index === userAnswerIndex) {
+                        optionElement.classList.add('selected');
+                        const isCorrect = userAnswerIndex === question.correctIndex;
+                        optionElement.classList.add(isCorrect ? 'correct' : 'wrong');
+                    }
+                    
+                    // 如果用户答错了，显示正确答案
+                    if (gameState.userAnswers[gameState.currentQuestion] !== question.correctIndex && 
+                        index === question.correctIndex) {
+                        optionElement.classList.add('correct');
+                    }
+                }
+                
+                optionElement.addEventListener('click', () => selectOption(index, optionElement));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // 更新提示
+            hintText.textContent = question.hint;
+            
+            // 更新反馈
+            if (gameState.userAnswers[gameState.currentQuestion] !== null) {
+                const userAnswerIndex = gameState.userAnswers[gameState.currentQuestion];
+                const isCorrect = userAnswerIndex === question.correctIndex;
+                
+                if (isCorrect) {
+                    feedback.textContent = getRandomCorrectFeedback();
+                    feedback.className = 'feedback correct-feedback show';
+                } else {
+                    feedback.textContent = `正确答案是：${question.options[question.correctIndex]}`;
+                    feedback.className = 'feedback wrong-feedback show';
+                }
+            } else {
+                feedback.textContent = "点击选择答案，看看小超人会说什么！";
+                feedback.className = 'feedback';
+                setTimeout(() => feedback.classList.add('show'), 300);
+            }
+            
+            // 更新按钮状态
+            prevBtn.disabled = gameState.currentQuestion === 0;
+            nextBtn.textContent = gameState.currentQuestion === questionsWithRandomOptions.length - 1 ? '完成挑战' : '下一题';
+            
+            // 如果已经回答过，禁用选项
+            if (gameState.userAnswers[gameState.currentQuestion] !== null) {
+                disableOptions();
+            } else {
+                enableOptions();
+            }
+        }
+        
+        // 更新类别徽章
+        function updateCategoryBadge(category) {
+            categoryBadges.forEach(badge => {
+                badge.classList.remove('active');
+                if (badge.textContent.includes(category)) {
+                    badge.classList.add('active');
+                }
+            });
+        }
+        
+        // ==================== 选择选项 ====================
+        function selectOption(optionIndex, optionElement) {
+            if (gameState.answered && gameState.userAnswers[gameState.currentQuestion] !== null) return;
+            
+            // 清除之前的选择
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected', 'correct', 'wrong');
+            });
+            
+            // 标记选择的选项
+            optionElement.classList.add('selected');
+            gameState.selectedOptionIndex = optionIndex;
+            gameState.userAnswers[gameState.currentQuestion] = optionIndex;
+            
+            const question = questionsWithRandomOptions[gameState.currentQuestion];
+            const isCorrect = optionIndex === question.correctIndex;
+            
+            // 显示正确/错误反馈
+            if (isCorrect) {
+                optionElement.classList.add('correct');
+                gameState.score += 10;
+                gameState.correctCount++;
+                feedback.textContent = getRandomCorrectFeedback();
+                feedback.className = 'feedback correct-feedback show';
+                
+                // 播放庆祝动画
+                triggerConfetti();
+            } else {
+                optionElement.classList.add('wrong');
+                gameState.wrongCount++;
+                feedback.textContent = `正确答案是：${question.options[question.correctIndex]}`;
+                feedback.className = 'feedback wrong-feedback show';
+                
+                // 同时显示正确选项
+                document.querySelectorAll('.option').forEach(opt => {
+                    if (parseInt(opt.dataset.index) === question.correctIndex) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+            
+            gameState.answered = true;
+            updateStats();
+            updateProgress();
+            disableOptions();
+        }
+        
+        // ==================== 辅助函数 ====================
+        function disableOptions() {
+            document.querySelectorAll('.option').forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+        }
+        
+        function enableOptions() {
+            document.querySelectorAll('.option').forEach(option => {
+                option.style.pointerEvents = 'auto';
+            });
+        }
+        
+        function updateStats() {
+            scoreElement.textContent = gameState.score;
+            currentQuestionElement.textContent = gameState.currentQuestion + 1;
+            correctCountElement.textContent = gameState.correctCount;
+            wrongCountElement.textContent = gameState.wrongCount;
+        }
+        
+        function updateProgress() {
+            const progress = ((gameState.currentQuestion + 1) / questionsWithRandomOptions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `${gameState.currentQuestion + 1}/${questionsWithRandomOptions.length}`;
+        }
+        
+        function getRandomCorrectFeedback() {
+            const feedbacks = [
+                "太棒了！范芷伊小超人真厉害！",
+                "正确！你的拼音水平超级棒！",
+                "答对了！芷伊小超人继续加油！",
+                "完美！你的发音非常标准！",
+                "真厉害！不愧是拼音小超人！",
+                "聪明！这个拼音你掌握得真好！",
+                "答对了！你的耳朵真灵！",
+                "正确！范芷伊小朋友真聪明！",
+                "棒极了！你听得很仔细！",
+                "答对了！拼音小超人就是你！"
+            ];
+            return feedbacks[Math.floor(Math.random() * feedbacks.length)];
+        }
+        
+        function triggerConfetti() {
+            confetti({
+                particleCount: 80,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        }
+        
+        // ==================== 显示结果 ====================
+        function showResults() {
+            const percentage = Math.round((gameState.correctCount / questionsWithRandomOptions.length) * 100);
+            finalScore.textContent = gameState.score;
+            
+            // 根据得分设置评价
+            let message = "";
+            let stars = "";
+            
+            if (percentage >= 90) {
+                message = "太厉害了！范芷伊是拼音小天才！";
+                stars = "★★★★★";
+            } else if (percentage >= 70) {
+                message = "真不错！范芷伊的拼音学得很好！";
+                stars = "★★★★☆";
+            } else if (percentage >= 50) {
+                message = "还不错！范芷伊再多练习一下会更棒！";
+                stars = "★★★☆☆";
+            } else {
+                message = "加油！范芷伊多练习拼音会越来越好的！";
+                stars = "★★☆☆☆";
+            }
+            
+            resultMessage.textContent = message;
+            starRating.textContent = stars;
+            resultModal.style.display = 'flex';
+            
+            // 播放庆祝动画
+            for (let i = 0; i < 5; i++) {
+                setTimeout(triggerConfetti, i * 300);
+            }
+        }
+        
+        // ==================== 事件监听 ====================
+        prevBtn.addEventListener('click', () => {
+            if (gameState.currentQuestion > 0) {
+                gameState.currentQuestion--;
+                gameState.answered = gameState.userAnswers[gameState.currentQuestion] !== null;
+                loadQuestion();
+                updateProgress();
+                if (!gameState.answered) enableOptions();
+            }
+        });
+        
+        nextBtn.addEventListener('click', () => {
+            // 如果当前题目已回答，跳到下一题
+            if (gameState.userAnswers[gameState.currentQuestion] !== null || 
+                gameState.currentQuestion === questionsWithRandomOptions.length - 1) {
+                if (gameState.currentQuestion < questionsWithRandomOptions.length - 1) {
+                    gameState.currentQuestion++;
+                    gameState.answered = gameState.userAnswers[gameState.currentQuestion] !== null;
+                    loadQuestion();
+                    updateProgress();
+                    if (!gameState.answered) enableOptions();
+                } else {
+                    // 如果是最后一题，显示结果
+                    showResults();
+                }
+            } else {
+                // 如果当前题目未回答，提示回答
+                feedback.textContent = "请先选择答案，再继续下一题！";
+                feedback.className = 'feedback wrong-feedback show';
+            }
+        });
+        
+        restartBtn.addEventListener('click', () => {
+            // 重新打乱题目和选项
+            const reShuffledQuestions = shuffleArray([...pinyinQuestions]);
+            questionsWithRandomOptions.length = 0;
+            reShuffledQuestions.forEach(q => {
+                const optionsData = generateRandomOptions(q);
+                questionsWithRandomOptions.push({
+                    ...q,
+                    options: optionsData.options,
+                    correctIndex: optionsData.correctIndex
+                });
+            });
+            
+            resultModal.style.display = 'none';
+            initGame();
+        });
+        
+        // 键盘支持
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '1' && e.key <= '4') {
+                const index = parseInt(e.key) - 1;
+                const options = document.querySelectorAll('.option');
+                if (options[index] && !gameState.userAnswers[gameState.currentQuestion]) {
+                    options[index].click();
+                }
+            } else if (e.key === 'ArrowLeft' && !prevBtn.disabled) {
+                prevBtn.click();
+            } else if (e.key === 'ArrowRight') {
+                nextBtn.click();
+            } else if (e.key === 'Enter' && resultModal.style.display === 'flex') {
+                restartBtn.click();
+            }
+        });
+        
+        // 初始化游戏
+        initGame();
+    </script>
+</body>
+</html>
